@@ -4,6 +4,9 @@ node_modules
 /.react-router/
 /build/
 
+# Vercel
+/.vercel/
+
 # Env / secrets
 .env
 .env.local
