@@ -3,6 +3,9 @@
 
 generator client {
   provider = "prisma-client-js"
+  // "native" for local dev; "rhel-openssl-3.0.x" for Vercel's serverless
+  // (Amazon Linux) runtime so the query engine binary is bundled.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {

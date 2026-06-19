@@ -79,6 +79,53 @@ npm run db:push      # sync Prisma schema to the database
 npm run db:studio    # browse data in Prisma Studio
 ```
 
+## Deploying to Vercel
+
+This app is configured for Vercel via the `@vercel/react-router` preset
+(see [react-router.config.ts](react-router.config.ts)) and ships the
+`rhel-openssl-3.0.x` Prisma engine for Vercel's serverless runtime.
+
+### 1. Environment variables (Vercel → Project → Settings → Environment Variables)
+
+| Name                 | Value                                                                 |
+| -------------------- | --------------------------------------------------------------------- |
+| `DATABASE_URL`       | Neon **pooled** connection string, with `&pgbouncer=true` appended    |
+| `AUTH_SECRET`        | `openssl rand -base64 32` (or `npx auth secret`)                      |
+| `AUTH_GITHUB_ID`     | GitHub OAuth client id (see below)                                    |
+| `AUTH_GITHUB_SECRET` | GitHub OAuth client secret                                            |
+
+> Append `&pgbouncer=true` to `DATABASE_URL` in production — Neon's pooler runs
+> PgBouncer in transaction mode, and Prisma needs prepared statements disabled.
+
+### 2. GitHub OAuth callback for production
+
+Add a second callback URL to your GitHub OAuth app (or create a dedicated
+production app):
+
+```
+https://<your-app>.vercel.app/auth/callback/github
+```
+
+`trustHost: true` is already set, so no `AUTH_URL` is required.
+
+### 3. Create the tables on Neon
+
+Run once against your Neon database (from your machine):
+
+```bash
+npm run db:push
+```
+
+### 4. Deploy
+
+- **Dashboard:** push this repo to GitHub, then "Add New Project" in Vercel and
+  import it. Vercel auto-detects React Router; keep the default build command
+  (`react-router build`).
+- **CLI:** `npm i -g vercel`, then `vercel` (preview) / `vercel --prod`.
+
+`prisma generate` runs automatically on install via the `postinstall` script,
+so the client is generated during Vercel's build.
+
 ## Data model
 
 See [prisma/schema.prisma](prisma/schema.prisma). Auth.js owns `User`,
