@@ -22,7 +22,7 @@ export function formatDate(iso: string): string {
   })
 }
 
-// Returns today's date as a YYYY-MM-DD string in the server's local timezone.
+// Returns today's date as a YYYY-MM-DD string in the browser's local timezone.
 export function todayISO(): string {
   const now = new Date()
   const offsetMs = now.getTimezoneOffset() * 60_000

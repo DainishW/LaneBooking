@@ -3,8 +3,8 @@
 
 generator client {
   provider = "prisma-client-js"
-  // "native" for local dev; "rhel-openssl-3.0.x" for Vercel's serverless
-  // (Amazon Linux) runtime so the query engine binary is bundled.
+  // "native" for local dev; "rhel-openssl-3.0.x" for serverless (Amazon Linux)
+  // runtimes so the query engine binary is bundled.
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
@@ -13,56 +13,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ----- Auth.js (NextAuth) models -----
-// Standard schema required by @auth/prisma-adapter with database sessions.
-
+// Email + password accounts. Auth.js Credentials provider uses JWT sessions,
+// so no Account/Session tables are needed — we just store the user + hash.
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  sessions      Session[]
-  bookings      Booking[]
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
 }
-
-model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String?
-  access_token      String?
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String?
-  session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-}
-
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model VerificationToken {
-  identifier String
-  token      String
-  expires    DateTime
-
-  @@unique([identifier, token])
-}
-
-// ----- App model -----
 
 // One row per booked lane-hour on a given day.
 // The unique constraint guarantees a slot can only be booked once.

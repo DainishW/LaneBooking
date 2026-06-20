@@ -1,18 +1,16 @@
 node_modules
 
-# React Router
-/.react-router/
-/build/
+# Build output
+dist
+dist-ssr
 
-# Vercel
-/.vercel/
-
-# Env / secrets
+# Local env / secrets
 .env
 .env.local
 *.local
 
-# Prisma
-/prisma/*.db
+# Logs
+*.log
+npm-debug.log*
 
 .DS_Store
